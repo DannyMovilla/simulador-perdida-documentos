@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Pruebas de los algoritmos</title>
+  <style>
+    body { font: 1rem/1.5 "Segoe UI", sans-serif; margin: 32px; color: #16264a; }
+    td, th { padding: 6px 14px; border: 1px solid #8fa0bd; text-align: left; }
+    table { border-collapse: collapse; }
+    .falla { background: #fbdedb; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas de los algoritmos</h1>
+  <p id="resumen"></p>
+  <table>
+    <thead><tr><th>Caso</th><th>Esperado</th><th>Obtenido</th><th>Resultado</th></tr></thead>
+    <tbody id="tabla"></tbody>
+  </table>
+  <script src="algoritmos.js"></script>
+  <script>
+    let correctas = 0;
+    let total = 0;
+
+    function probar(caso, obtenido, esperado) {
+      const pasa = JSON.stringify(obtenido) === JSON.stringify(esperado);
+      total++;
+      if (pasa) correctas++;
+      const fila = document.createElement("tr");
+      if (!pasa) fila.className = "falla";
+      for (const texto of [caso, JSON.stringify(esperado), JSON.stringify(obtenido), pasa ? "Correcto" : "Falla"]) {
+        const celda = document.createElement("td");
+        celda.textContent = texto;
+        fila.append(celda);
+      }
+      document.getElementById("tabla").append(fila);
+    }
+
+    const todos = ["carne", "cedula", "tarjeta"];
+
+    probar("Reto: nada perdido, sin pasos", obtenerPasos([], false), []);
+    probar("Reto: nada perdido, costo cero", calcularCosto([]), 0);
+    probar("Reto: costo de los tres", calcularCosto(todos), DOCUMENTOS.tarjeta.costo + DOCUMENTOS.cedula.costo + DOCUMENTOS.carne.costo);
+    probar("Reto: una pérdida no pide denuncia", obtenerPasos(todos, false).includes("Denunciar el robo"), false);
+    probar("Reto: un robo empieza por la denuncia", obtenerPasos(["carne"], true)[0], "Denunciar el robo");
+    probar("1. Dinero normal", esDineroValido("50000"), true);
+    probar("1. Dinero en cero", esDineroValido("0"), true);
+    probar("1. Dinero vacío", esDineroValido(""), false);
+    probar("1. Dinero con punto", esDineroValido("50.000"), false);
+    probar("1. Dinero negativo", esDineroValido("-5"), false);
+    probar("1. Dinero con letras", esDineroValido("abc"), false);
+    probar("2. Cédula", clasificarUrgencia(["cedula"], false), "Alta");
+    probar("2. Tarjeta", clasificarUrgencia(["tarjeta"], false), "Media");
+    probar("2. Carné", clasificarUrgencia(["carne"], false), "Baja");
+    probar("2. Carné robado", clasificarUrgencia(["carne"], true), "Alta");
+    probar("3. Dinero exacto", calcularFaltante(8000, 8000), 0);
+    probar("3. Falta un peso", calcularFaltante(8000, 7999), 1);
+    probar("4. Ordena los tres", ordenarTramites(todos), ["tarjeta", "cedula", "carne"]);
+    probar("4. No cambia la lista original", todos, ["carne", "cedula", "tarjeta"]);
+    probar("5. Cuenta el trámite más largo", estimarDias(todos), Math.max(DOCUMENTOS.tarjeta.dias, DOCUMENTOS.cedula.dias, DOCUMENTOS.carne.dias));
+    probar("5. Lista vacía", estimarDias([]), 0);
+    probar("6. Formato de pesos", [formatearPesos(0), formatearPesos(999), formatearPesos(76100), formatearPesos(1000000)], ["$0", "$999", "$76.100", "$1.000.000"]);
+    probar("6. El comprobante avisa lo que falta", generarComprobante("Ana", ["carne"], false, 0).mensaje,
+      "Tu dinero no alcanza. Te faltan " + formatearPesos(DOCUMENTOS.carne.costo) + ".");
+
+    document.getElementById("resumen").textContent = correctas + " de " + total + " pruebas correctas";
+  </script>
+</body>
+</html>
